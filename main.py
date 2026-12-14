@@ -13,11 +13,15 @@ screen = pygame.display.set_mode((width, height))
 pygame.display.set_caption('Welcome to Pong!')
 clock = pygame.time.Clock()
 
-intro.play_intro(screen)
+# intro.play_intro(screen)
 
-# Load intro
 
 running = True
+
+# Play music
+pygame.mixer.music.load('assets/bgm.mp3')
+pygame.mixer.music.set_volume(0.3)
+pygame.mixer.music.play(-3)
 
 # Paddles
 player = pygame.Rect(width-110, height / 2 - 50, 10, 100)
@@ -36,7 +40,12 @@ winning_score = 1
 game_over = False
 
 # Menu font
-button_font = pygame.font.SysFont('Arial', height // 22, bold=True)
+title_font = pygame.font.SysFont('Arial', 100)
+button_font = pygame.font.SysFont('Arial', height // 22)
+one_player = pygame.Rect(width // 2 - width // 10,  240 , width // 5, height // 12)
+two_player = pygame.Rect(width // 2 - width // 10, 340, width // 5, height // 12)
+credits = pygame.Rect(width // 2 - width // 10, 440, width // 5, height // 12)
+quit = pygame.Rect(width // 2 - width // 10, 540, width // 5, height // 12)
 
 # Create player logic function
 def player_logic():
@@ -150,21 +159,55 @@ def reset_game():
 
 # Create menu drawing
 def draw_menu():
-    one_player = pygame.Rect(width // 2 - width // 10,  240 , width // 5, height // 12)
-    two_player = pygame.Rect(width // 2 - width // 10, 300, width // 5, height // 12)
-    credits = pygame.Rect(width // 2 - width // 10, 360, width // 5, height // 12)
-    quit = pygame.Rect(width // 2 - width // 10, 420, width // 5, height // 12)
+    mouse_position = pygame.mouse.get_pos()
+    screen.fill('black')
 
-    one_player_text = button_font.render('1P', True, 'white')
-    two_player_text = button_font.render('2P', True, 'white')
-    credits_text = button_font.render('Credits', True, 'white')
-    quit_text = button_font.render('Quit', True, 'white')
+    # Create color conditions
+    one_player_color = 'white'
+    two_player_color = 'white'
+    credits_color = 'white'
+    quit_color = 'white'
+    one_player_text_color = 'black'
+    two_player_text_color = 'black'
+    credits_text_color = 'black'
+    quit_text_color = 'black'
+    # Create hover conditions
+    if one_player.collidepoint(mouse_position):
+        one_player_color = 'black'
+        one_player_text_color = 'white'
 
+    elif two_player.collidepoint(mouse_position):
+        two_player_color = 'black'
+        two_player_text_color = 'white'
+    elif credits.collidepoint(mouse_position):
+        credits_color = 'black'
+        credits_text_color = 'white'
+    elif quit.collidepoint(mouse_position):
+        quit_color = 'black'
+        quit_text_color = 'white'
+
+    title_font_text = title_font.render('Pong!', True, 'white')
+    one_player_text = button_font.render('1 Player', True, one_player_text_color)
+    two_player_text = button_font.render('2 Player', True, two_player_text_color)
+    credits_text = button_font.render('Credits', True, credits_text_color)
+    quit_text = button_font.render('Quit', True, quit_text_color)
+
+    title_font_rect = title_font_text.get_rect(center=(width // 2, height // 6))
     one_player_rect = one_player_text.get_rect(center=one_player.center)
     two_player_rect = two_player_text.get_rect(center=two_player.center)
     credits_rect = credits_text.get_rect(center=credits.center)
     quit_rect = quit_text.get_rect(center=quit.center)
 
+    pygame.draw.rect(screen, one_player_color, one_player, border_radius=10)
+    pygame.draw.rect(screen, 'white', one_player, width=2, border_radius=10)
+    pygame.draw.rect(screen, two_player_color, two_player, border_radius=10)
+    pygame.draw.rect(screen, 'white', two_player, width=2, border_radius=10)
+    pygame.draw.rect(screen, credits_color, credits, border_radius=10)
+    pygame.draw.rect(screen, 'white', credits, width=2, border_radius=10)
+    pygame.draw.rect(screen, quit_color, quit, border_radius=10)
+    pygame.draw.rect(screen, 'white', quit, width=2, border_radius=10)
+
+    screen.blit(title_font_text, title_font_rect)
     screen.blit(one_player_text, one_player_rect)
     screen.blit(two_player_text, two_player_rect)
     screen.blit(credits_text, credits_rect)
@@ -185,18 +228,35 @@ while running:
             if event.key == pygame.K_r and game_over:
                 reset_game()
 
+            elif event.key == pygame.K_m and game_state == 'playing':
+                game_state = 'menu'
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if one_player.collidepoint(event.pos):
+                game_state = 'playing'
+            elif two_player.collidepoint(event.pos):
+                pass
+            elif credits.collidepoint(event.pos):
+                pass
+            elif quit.collidepoint(event.pos):
+                pygame.quit()
+                sys.exit()
+
     if game_state == 'menu':
         draw_menu()
 
-    if not game_over:
-        player_logic()
-        opponent_logic()
-        ball_logic()
-        scoring_logic()
 
-    draw_game()
-    if game_over:
-        draw_winner()
+    elif game_state == 'playing':
+
+        if not game_over:
+            player_logic()
+            opponent_logic()
+            ball_logic()
+            scoring_logic()
+
+        draw_game()
+        if game_over:
+            draw_winner()
 
 
     pygame.display.update()

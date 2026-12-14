@@ -3,6 +3,7 @@ import sys
 import pygame
 import random
 from studio import intro
+from studio import credits as credit
 
 pygame.init()
 
@@ -13,7 +14,8 @@ screen = pygame.display.set_mode((width, height))
 pygame.display.set_caption('Welcome to Pong!')
 clock = pygame.time.Clock()
 
-# intro.play_intro(screen)
+# Play intro
+intro.play_intro(screen)
 
 
 running = True
@@ -25,8 +27,9 @@ pygame.mixer.music.play(-3)
 
 # Paddles
 player = pygame.Rect(width-110, height / 2 - 50, 10, 100)
+player2 = pygame.Rect(110, height / 2 - 50, 10, 100)
 opponent = pygame.Rect(110, height / 2 - 50, 10, 100)
-player_score, opponent_score = 0, 0
+player_score, player2_score, opponent_score = 0, 0, 0
 
 # Ball
 ball = pygame.Rect(width/2-10, height/2-10, 20, 20)
@@ -40,24 +43,38 @@ winning_score = 1
 game_over = False
 
 # Menu font
-title_font = pygame.font.SysFont('Arial', 100)
+title_font = pygame.font.SysFont('Arial', 100, True)
 button_font = pygame.font.SysFont('Arial', height // 22)
+small_font = pygame.font.SysFont('Arial', 18)
 one_player = pygame.Rect(width // 2 - width // 10,  240 , width // 5, height // 12)
 two_player = pygame.Rect(width // 2 - width // 10, 340, width // 5, height // 12)
 credits = pygame.Rect(width // 2 - width // 10, 440, width // 5, height // 12)
 quit = pygame.Rect(width // 2 - width // 10, 540, width // 5, height // 12)
+back_button = pygame.Rect(width // 2 - width // 10, 600, width // 5, height // 12)
 
 # Create player logic function
 def player_logic():
     key_pressed = pygame.key.get_pressed()
 
-    if key_pressed[pygame.K_w] or key_pressed[pygame.K_UP]:
+    if key_pressed[pygame.K_UP]:
         if player.top > 0:
             player.top -= 2
 
-    if key_pressed[pygame.K_s] or key_pressed[pygame.K_DOWN]:
+    if key_pressed[pygame.K_DOWN]:
         if player.bottom < height:
             player.bottom += 2
+
+# Create player 2 logic
+def player2_logic():
+    key_pressed = pygame.key.get_pressed()
+
+    if key_pressed[pygame.K_w]:
+        if player2.top > 0:
+            player2.top -= 2
+
+    if key_pressed[pygame.K_s]:
+        if player2.bottom < height:
+            player2.bottom += 2
 
 # Opponent movement function
 def opponent_logic():
@@ -80,19 +97,25 @@ def opponent_logic():
 
 # Create scoring logic function
 def scoring_logic():
-    global player_score, opponent_score, x_speed, y_speed, game_over
+    global player_score, player2_score, opponent_score, x_speed, y_speed, game_over
 
     if ball.x <= 0:
         player_score +=1
         ball.center = (width/2, height/2)
         x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
 
-    if ball.x >= width:
-        opponent_score += 1
-        ball.center = (width / 2, height / 2)
-        x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
+    if game_state == 'two_player':
+        if ball.x >= width:
+            player2_score +=1
+            ball.center = (width / 2, height / 2)
+            x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
+    else:
+        if ball.x >= width:
+            opponent_score += 1
+            ball.center = (width / 2, height / 2)
+            x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
 
-    if player_score == winning_score or opponent_score == winning_score:
+    if player_score == winning_score or player2_score == winning_score or opponent_score == winning_score:
         game_over = True
 
 # Create ball logic
@@ -107,8 +130,12 @@ def ball_logic():
     if player.x - ball.width <= ball.x <= player.x and ball.y in range(player.top - ball.height, player.bottom) and x_speed == 1:
         x_speed = -1
 
-    if opponent.x <= ball.x <= opponent.right and ball.y in range(opponent.top - ball.height, opponent.bottom) and x_speed == -1:
-        x_speed = 1
+    if game_state == 'two_player':
+        if player2.x <= ball.x <= player2.right and ball.y in range(player2.top - ball.height, player2.bottom) and x_speed == -1:
+            x_speed = 1
+    else:
+        if opponent.x <= ball.x <= opponent.right and ball.y in range(opponent.top - ball.height, opponent.bottom) and x_speed == -1:
+            x_speed = 1
 
     ball.x += x_speed * 2
     ball.y += y_speed * 2
@@ -118,22 +145,35 @@ def draw_game():
     screen.fill('black')
 
     pygame.draw.rect(screen, 'white', player)
-    pygame.draw.rect(screen, 'white', opponent)
+    if game_state == 'two_player':
+        pygame.draw.rect(screen, 'white', player2)
+    else:
+        pygame.draw.rect(screen, 'white', opponent)
     pygame.draw.circle(screen, 'white', ball.center, 10)
+
+    player2_font = font.render(str(player2_score), True, 'white')
+    player2_rect = player2_font.get_rect(center=(width // 2 - width //25, height // 10))
+
 
     player_font = font.render(str(player_score), True, 'white')
     opponent_font = font.render(str(opponent_score), True, 'white')
     player_rect = player_font.get_rect(center=(width // 2 + width // 25, height // 10))
     opponent_rect = opponent_font.get_rect(center=(width // 2 - width // 25, height // 10))
     screen.blit(player_font, player_rect)
-    screen.blit(opponent_font, opponent_rect)
+    if game_state == 'two_player':
+        screen.blit(player2_font, player2_rect)
+    else:
+        screen.blit(opponent_font, opponent_rect)
 
 # Create draw winner function
 def draw_winner():
     font = pygame.font.SysFont('Arial', 40, True,)
     winner_text = ''
     if player_score == winning_score:
-        winner_text = font.render('Player wins! Congratulations!', True, (255, 255, 255))
+        winner_text = font.render('Player 1 wins! Congratulations!', True, (255, 255, 255))
+    elif game_state == 'two_player':
+        if player2_score == winning_score:
+            winner_text = font.render('Player 2 wins! Congratulations!', True, (255, 255, 255))
     elif opponent_score == winning_score:
         winner_text = font.render('Computer wins! Better luck next time :)', True, (255, 255, 255))
 
@@ -142,7 +182,7 @@ def draw_winner():
 
 # Create reset game function
 def reset_game():
-    global player_score, opponent_score, game_over, x_speed, y_speed
+    global player_score, player2_score, opponent_score, game_over, x_speed, y_speed
     if player_score == winning_score:
         x_speed = 1
         y_speed = random.choice([-1, 1])
@@ -151,11 +191,18 @@ def reset_game():
         y_speed = random.choice([-1, 1])
 
     player_score = 0
-    opponent_score = 0
+
     game_over = False
     ball.center = (width // 2 , height // 2)
     player.centery = (height // 2)
-    opponent.centery = (height // 2)
+
+    if game_state == 'two_player':
+        player2_score = 0
+        player2.centery = (height // 2)
+
+    else:
+        opponent_score = 0
+        opponent.centery = (height // 2)
 
 # Create menu drawing
 def draw_menu():
@@ -187,12 +234,14 @@ def draw_menu():
         quit_text_color = 'white'
 
     title_font_text = title_font.render('Pong!', True, 'white')
+    version_text = small_font.render('gnarlyhouse', True, 'gray')
     one_player_text = button_font.render('1 Player', True, one_player_text_color)
     two_player_text = button_font.render('2 Player', True, two_player_text_color)
     credits_text = button_font.render('Credits', True, credits_text_color)
     quit_text = button_font.render('Quit', True, quit_text_color)
 
     title_font_rect = title_font_text.get_rect(center=(width // 2, height // 6))
+    version_rect = version_text.get_rect(bottomright=(width - 20, height - 20))
     one_player_rect = one_player_text.get_rect(center=one_player.center)
     two_player_rect = two_player_text.get_rect(center=two_player.center)
     credits_rect = credits_text.get_rect(center=credits.center)
@@ -208,6 +257,7 @@ def draw_menu():
     pygame.draw.rect(screen, 'white', quit, width=2, border_radius=10)
 
     screen.blit(title_font_text, title_font_rect)
+    screen.blit(version_text, version_rect)
     screen.blit(one_player_text, one_player_rect)
     screen.blit(two_player_text, two_player_rect)
     screen.blit(credits_text, credits_rect)
@@ -218,6 +268,7 @@ game_state = 'menu'
 
 # Create running loop
 while running:
+    mouse_position = pygame.mouse.get_pos()
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -228,29 +279,50 @@ while running:
             if event.key == pygame.K_r and game_over:
                 reset_game()
 
-            elif event.key == pygame.K_m and game_state == 'playing':
+            elif event.key == pygame.K_m:
                 game_state = 'menu'
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
+        if event.type == pygame.MOUSEBUTTONDOWN and game_state == 'menu':
             if one_player.collidepoint(event.pos):
                 game_state = 'playing'
             elif two_player.collidepoint(event.pos):
-                pass
+                game_state = 'two_player'
             elif credits.collidepoint(event.pos):
-                pass
+                game_state = 'credits'
             elif quit.collidepoint(event.pos):
                 pygame.quit()
                 sys.exit()
+        elif event.type == pygame.MOUSEBUTTONDOWN and game_state == 'credits':
+            if back_button.collidepoint(event.pos):
+                game_state = "menu"
+
 
     if game_state == 'menu':
         draw_menu()
-
+        reset_game()
+    elif game_state == 'credits':
+        credit.draw_credits(screen, mouse_position, back_button,
+                            background_color='black', text_color='white',
+                            accent_color='gold', secondary_color=(163, 163, 163),
+                            button_color='white', button_hover_color='gray',
+                            button_text_color='black', date='December 2026')
 
     elif game_state == 'playing':
 
         if not game_over:
             player_logic()
             opponent_logic()
+            ball_logic()
+            scoring_logic()
+
+        draw_game()
+        if game_over:
+            draw_winner()
+
+    elif game_state == 'two_player':
+        if not game_over:
+            player_logic()
+            player2_logic()
             ball_logic()
             scoring_logic()
 

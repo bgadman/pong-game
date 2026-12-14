@@ -1,11 +1,14 @@
 # Load required libraries
 import pygame
 import sys
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parent / 'assets'
 
 # Create function to load intro
 def play_intro(screen):
     # Load logo image
-    logo = pygame.image.load('assets/logo.png')
+    logo = pygame.image.load(ASSETS / 'logo.png')
 
     # Transform size to fit screen
     screen_width, screen_height = screen.get_size()
@@ -27,7 +30,7 @@ def play_intro(screen):
     clock = pygame.time.Clock()
 
     # Play intro music
-    ding = pygame.mixer.Sound('assets/intro.wav')
+    ding = pygame.mixer.Sound(ASSETS / 'intro.wav')
     ding.set_volume(0.5)
     ding.play()
 

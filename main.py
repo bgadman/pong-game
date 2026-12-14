@@ -29,6 +29,11 @@ x_speed, y_speed = 1, 1
 # Scoreboard
 font = pygame.font.SysFont('Arial', 50)
 
+# Win condition
+game_over = False
+
+# Opponent movement function
+
 # Create running loop
 while running:
     key_pressed = pygame.key.get_pressed()
@@ -57,24 +62,39 @@ while running:
         x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
 
     if ball.x >= width:
+        opponent_score += 1
         ball.center = (width / 2, height / 2)
         x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
-        opponent_score += 1
 
-    if player.x - ball.width <= ball.x <= player.x and ball.y in range(player.top - ball.height, player.bottom):
+    if player_score == 10 or opponent_score == 10:
+        game_over = True
+
+
+
+    if player.x - ball.width <= ball.x <= player.x and ball.y in range(player.top - ball.height, player.bottom) and x_speed == 1:
         x_speed = -1
 
-    if opponent.x <= ball.x <= opponent.right and ball.y in range(player.top - ball.height, player.bottom):
+    if opponent.x <= ball.x <= opponent.right and ball.y in range(opponent.top - ball.height, opponent.bottom) and x_speed == -1:
         x_speed = 1
-
-    # Design opponent logic
 
     ball.x += x_speed * 2
     ball.y += y_speed * 2
 
-    if opponent.y < ball.y:
+    if x_speed == -1:
+        if opponent.bottom < ball.centery:
+            opponent.top += 2
+        elif opponent.top > ball.centery:
+            opponent.bottom -= 2
+    else:
+        if opponent.centery < height // 2:
+            opponent.top += 1
+        elif opponent.centery > height // 2:
+            opponent.bottom -= 1
+
+
+    if opponent.top < 0:
         opponent.top += 2
-    if opponent.y > ball.y:
+    if opponent.bottom > height:
         opponent.bottom -= 2
 
     screen.fill('black')

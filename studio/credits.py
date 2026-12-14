@@ -19,7 +19,7 @@ def draw_credits (screen, mouse_position, back_button, date='',
     font4 = pygame.font.SysFont('Arial', 18, bold=True)
 
     # Create title
-    title = font1.render('Developer Credits', True, accent_color)
+    title = font1.render('Developer Credits', True, text_color)
     screen.blit(title, title.get_rect(center=(center, height * 0.1333)))
 
     # Create credits list

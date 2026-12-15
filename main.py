@@ -55,10 +55,10 @@ quit = pygame.Rect(width // 2 - width // 10, 540, width // 5, height // 12)
 back_button = pygame.Rect(width // 2 - width // 10, 600, width // 5, height // 12)
 
 # Generate score selection rectangles
-one = pygame.Rect(width // 2 - width // 10,  240 , width // 5, height // 12)
-three = pygame.Rect(width // 2 - width // 10, 340, width // 5, height // 12)
-five = pygame.Rect(width // 2 - width // 10, 440, width // 5, height // 12)
-ten = pygame.Rect(width // 2 - width // 10, 540, width // 5, height // 12)
+one = pygame.Rect(width // 2 - width // 10,  200, width // 5, height // 12)
+three = pygame.Rect(width // 2 - width // 10, 300, width // 5, height // 12)
+five = pygame.Rect(width // 2 - width // 10, 400, width // 5, height // 12)
+ten = pygame.Rect(width // 2 - width // 10, 500, width // 5, height // 12)
 
 # Create player logic function
 def player_logic():
@@ -89,9 +89,9 @@ def opponent_logic():
 
     if x_speed == -1:
         if opponent.bottom < ball.centery:
-            opponent.top += 2
+            opponent.top += random.choice([1,2])
         elif opponent.top > ball.centery:
-            opponent.bottom -= 2
+            opponent.bottom -= random.choice([1,2])
     else:
         if opponent.centery < height // 2:
             opponent.top += 1
@@ -198,19 +198,14 @@ def reset_game():
         x_speed = -1
         y_speed = random.choice([-1, 1])
 
-    player_score = 0
-
     game_over = False
     ball.center = (width // 2 , height // 2)
+    player_score = 0
     player.centery = (height // 2)
-
-    if game_state == 'two_player':
-        player2_score = 0
-        player2.centery = (height // 2)
-
-    else:
-        opponent_score = 0
-        opponent.centery = (height // 2)
+    player2_score = 0
+    player2.centery = (height // 2)
+    opponent_score = 0
+    opponent.centery = (height // 2)
 
 # Create menu drawing
 def draw_menu():
@@ -281,10 +276,12 @@ def draw_score_selection():
     three_color = 'white'
     five_color = 'white'
     ten_color = 'white'
+    back_color = 'white'
     one_text_color = 'black'
     three_text_color = 'black'
     five_text_color = 'black'
     ten_text_color = 'black'
+    back_text_color = 'black'
 
     # Create hover conditions
     if one.collidepoint(mouse_position):
@@ -299,6 +296,9 @@ def draw_score_selection():
     elif ten.collidepoint(mouse_position):
         ten_color = 'black'
         ten_text_color = 'white'
+    elif back_button.collidepoint(mouse_position):
+        back_color = 'black'
+        back_text_color = 'white'
 
     title_font_text = title_font.render('Score Selection', True, 'white')
     version_text = small_font.render('gnarlyhouse', True, 'gray')
@@ -306,13 +306,15 @@ def draw_score_selection():
     three_text = button_font.render('First to Three', True, three_text_color)
     five_text = button_font.render('First to Five', True, five_text_color)
     ten_text = button_font.render('First to Ten', True, ten_text_color)
+    back_text = button_font.render("Back", True, back_text_color)
 
-    title_font_rect = title_font_text.get_rect(center=(width // 2, height // 6))
+    title_font_rect = title_font_text.get_rect(center=(width // 2, height // 7))
     version_rect = version_text.get_rect(bottomright=(width - 20, height - 20))
     one_rect = one_text.get_rect(center=one.center)
     three_rect = three_text.get_rect(center=three.center)
     five_rect = five_text.get_rect(center=five.center)
     ten_rect = ten_text.get_rect(center=ten.center)
+    back_rect = back_text.get_rect(center=back_button.center)
 
     pygame.draw.rect(screen, one_color, one, border_radius=10)
     pygame.draw.rect(screen, 'white', one, width=2, border_radius=10)
@@ -322,6 +324,8 @@ def draw_score_selection():
     pygame.draw.rect(screen, 'white', five, width=2, border_radius=10)
     pygame.draw.rect(screen, ten_color, ten, border_radius=10)
     pygame.draw.rect(screen, 'white', ten, width=2, border_radius=10)
+    pygame.draw.rect(screen, back_color, back_button, border_radius=10)
+    pygame.draw.rect(screen, 'white', back_button, width=2, border_radius=10)
 
     screen.blit(title_font_text, title_font_rect)
     screen.blit(version_text, version_rect)
@@ -329,6 +333,7 @@ def draw_score_selection():
     screen.blit(three_text, three_rect)
     screen.blit(five_text, five_rect)
     screen.blit(ten_text, ten_rect)
+    screen.blit(back_text, back_rect)
 
 # Create game state variable
 game_state = 'menu'
@@ -373,33 +378,44 @@ while running:
                 if one.collidepoint(event.pos):
                     winning_score = 1
                     game_state = 'playing'
+                    reset_game()
                 elif three.collidepoint(event.pos):
                     winning_score = 3
                     game_state = 'playing'
+                    reset_game()
                 elif five.collidepoint(event.pos):
                     winning_score = 5
                     game_state = 'playing'
+                    reset_game()
                 elif ten.collidepoint(event.pos):
                     winning_score = 10
                     game_state = 'playing'
+                    reset_game()
+                elif back_button.collidepoint(event.pos):
+                    game_state = 'menu'
 
             elif selected_mode == 'two_player':
                 if one.collidepoint(event.pos):
                     winning_score = 1
                     game_state = 'two_player'
+                    reset_game()
                 elif three.collidepoint(event.pos):
                     winning_score = 3
                     game_state = 'two_player'
+                    reset_game()
                 elif five.collidepoint(event.pos):
                     winning_score = 5
                     game_state = 'two_player'
+                    reset_game()
                 elif ten.collidepoint(event.pos):
                     winning_score = 10
                     game_state = 'two_player'
+                    reset_game()
+                elif back_button.collidepoint(event.pos):
+                    game_state = 'menu'
 
     if game_state == 'menu':
         draw_menu()
-        reset_game()
 
     elif game_state == 'credits':
         credit.draw_credits(screen, mouse_position, back_button,

@@ -14,18 +14,19 @@ def draw_credits (screen, mouse_position, back_button, date='',
     screen.fill(background_color)
 
     # Create fonts
-    font1 = pygame.font.SysFont('Arial', 40, bold=True)
+    font1 = pygame.font.SysFont('Arial', 60, bold=True)
     font2 = pygame.font.SysFont('Arial', 22, bold=True)
+    font3 = pygame.font.SysFont('Arial', 40, bold=True)
     font4 = pygame.font.SysFont('Arial', 18, bold=True)
 
     # Create title
     title = font1.render('Developer Credits', True, text_color)
-    screen.blit(title, title.get_rect(center=(center, height * 0.1333)))
+    screen.blit(title, title.get_rect(center=(center, height * 0.18)))
 
     # Create credits list
     credits_list = [
         ('Designed and Developed by', font4, secondary_color, 0.3333),
-        ('Broney Gadman', font1, accent_color, 0.4),
+        ('Broney Gadman', font3, accent_color, 0.4),
         ('Built with Python & Pygame', font2, text_color, 0.5333),
         (date, font4, secondary_color, 0.6),
         ('Thank you for playing!', font4, secondary_color, 0.7333)

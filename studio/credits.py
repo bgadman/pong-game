@@ -18,6 +18,7 @@ def draw_credits (screen, mouse_position, back_button, date='',
     font2 = pygame.font.SysFont('Arial', 22, bold=True)
     font3 = pygame.font.SysFont('Arial', 40, bold=True)
     font4 = pygame.font.SysFont('Arial', 18, bold=True)
+    small_font = pygame.font.SysFont('Arial', 18)
 
     # Create title
     title = font1.render('Developer Credits', True, text_color)
@@ -55,3 +56,7 @@ def draw_credits (screen, mouse_position, back_button, date='',
     back_text = font2.render('Back', True, button_text_color)
     screen.blit(back_text, back_text.get_rect(center=back_button.center))
 
+    # Create gnarlyhouse text
+    gnarlyhouse_text = small_font.render('gnarlyhouse™', True, 'gray')
+    gnarlyhouse_rect = gnarlyhouse_text.get_rect(bottomright=(width - 20, height - 20))
+    screen.blit(gnarlyhouse_text, gnarlyhouse_rect)

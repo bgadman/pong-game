@@ -22,8 +22,12 @@ running = True
 
 # Play music
 pygame.mixer.music.load('assets/bgm.mp3')
-pygame.mixer.music.set_volume(0.3)
+pygame.mixer.music.set_volume(0.15)
 pygame.mixer.music.play(-3)
+
+# Load sound effects
+hit = pygame.mixer.Sound('assets/hit.wav')
+hit.set_volume(0.5)
 
 # Paddles
 player = pygame.Rect(width-110, height / 2 - 50, 10, 100)
@@ -109,17 +113,20 @@ def scoring_logic():
 
     if ball.x <= 0:
         player_score +=1
+        hit.play()
         ball.center = (width/2, height/2)
         x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
 
     if game_state == 'two_player':
         if ball.x >= width:
             player2_score +=1
+            hit.play()
             ball.center = (width / 2, height / 2)
             x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
     else:
         if ball.x >= width:
             opponent_score += 1
+            hit.play()
             ball.center = (width / 2, height / 2)
             x_speed, y_speed = random.choice([1, -1]), random.choice([1, -1])
 
@@ -237,7 +244,7 @@ def draw_menu():
         quit_text_color = 'white'
 
     title_font_text = title_font.render('Pong!', True, 'white')
-    version_text = small_font.render('gnarlyhouse', True, 'gray')
+    version_text = small_font.render('gnarlyhouse™', True, 'gray')
     one_player_text = button_font.render('1 Player', True, one_player_text_color)
     two_player_text = button_font.render('2 Player', True, two_player_text_color)
     credits_text = button_font.render('Credits', True, credits_text_color)
@@ -301,7 +308,6 @@ def draw_score_selection():
         back_text_color = 'white'
 
     title_font_text = title_font.render('Score Selection', True, 'white')
-    version_text = small_font.render('gnarlyhouse', True, 'gray')
     one_text = button_font.render('First to One', True, one_text_color)
     three_text = button_font.render('First to Three', True, three_text_color)
     five_text = button_font.render('First to Five', True, five_text_color)
@@ -309,7 +315,6 @@ def draw_score_selection():
     back_text = button_font.render("Back", True, back_text_color)
 
     title_font_rect = title_font_text.get_rect(center=(width // 2, height // 7))
-    version_rect = version_text.get_rect(bottomright=(width - 20, height - 20))
     one_rect = one_text.get_rect(center=one.center)
     three_rect = three_text.get_rect(center=three.center)
     five_rect = five_text.get_rect(center=five.center)
@@ -328,7 +333,6 @@ def draw_score_selection():
     pygame.draw.rect(screen, 'white', back_button, width=2, border_radius=10)
 
     screen.blit(title_font_text, title_font_rect)
-    screen.blit(version_text, version_rect)
     screen.blit(one_text, one_rect)
     screen.blit(three_text, three_rect)
     screen.blit(five_text, five_rect)
@@ -356,6 +360,10 @@ while running:
 
             elif event.key == pygame.K_m:
                 game_state = 'menu'
+
+            elif event.key == pygame.K_ESCAPE:
+                pygame.quit()
+                sys.exit()
 
         if event.type == pygame.MOUSEBUTTONDOWN and game_state == 'menu':
             if one_player.collidepoint(event.pos):

@@ -74,7 +74,7 @@ This project represents another step toward developing more complex games under 
 ## Installation
 
 ### Requirements
-- Pygame 3
+- Python 3
 - Pygame Community Edition (pygame-ce)
 
 ### Setup
@@ -97,7 +97,7 @@ python3 -m pip install -r requirements.txt
 
 4. Launch the game
 ```bash
-python3. main.py
+python3 main.py
 ```
 
 ## Asset Credits
